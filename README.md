@@ -1,2 +1,2 @@
-# STM32_template
-a template project for stm32 STDPERIPH developing by gcc, cmake, openocd, clion
+# MPU6050 Motion Tracking
+use stm32f103c8t6, oled, mpu6050, serial

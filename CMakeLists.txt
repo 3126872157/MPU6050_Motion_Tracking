@@ -14,7 +14,7 @@ set(SIZE arm-none-eabi-size)
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 
 # project settings
-project(StdTemplate C CXX ASM)
+project(MPU_Motion_Tracking C CXX ASM)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_C_STANDARD 11)
 
@@ -53,6 +53,7 @@ include_directories(
         Drivers/CMSIS/Core/include
         Drivers/CMSIS/Device/include
         Drivers/StdPeriph_Driver/include
+        Drivers/BSP/include
         User/include
 )
 
@@ -62,6 +63,7 @@ file(GLOB_RECURSE SOURCES
         "Drivers/CMSIS/Core/*.*"
         "Drivers/CMSIS/Device/*.*"
         "Drivers/StdPeriph_Driver/*.*"
+        "Drivers/BSP/*.*"
         "User/*.*"
 )
 
