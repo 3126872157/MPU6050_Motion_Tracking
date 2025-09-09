@@ -4,6 +4,7 @@
 #include "Delay.h"
 #include "OLED.h"
 #include "MPU6050.h"
+#include "Serial.h"
 
 uint8_t ID;								//定义用于存放ID号的变量
 int16_t AX, AY, AZ, GX, GY, GZ;			//定义用于存放各个数据的变量
@@ -11,6 +12,7 @@ int16_t AX, AY, AZ, GX, GY, GZ;			//定义用于存放各个数据的变量
 int main(void)
 {
 	/*模块初始化*/
+	Serial_Init();		//串口初始化
 	OLED_Init();		//OLED初始化
 	MPU6050_Init();		//MPU6050初始化
 	
@@ -28,5 +30,6 @@ int main(void)
 		OLED_ShowSignedNum(2, 8, GX, 5);
 		OLED_ShowSignedNum(3, 8, GY, 5);
 		OLED_ShowSignedNum(4, 8, GZ, 5);
+		printf("gx: %hd !\n", AZ);
 	}
 }
