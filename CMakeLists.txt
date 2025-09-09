@@ -63,7 +63,7 @@ file(GLOB_RECURSE SOURCES
         "Drivers/CMSIS/Core/*.*"
         "Drivers/CMSIS/Device/*.*"
         "Drivers/StdPeriph_Driver/*.*"
-        "Drivers/BSP/*.*"
+        "Drivers/BSP/src/*.*"
         "User/*.*"
 )
 
