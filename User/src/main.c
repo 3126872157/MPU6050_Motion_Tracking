@@ -30,6 +30,6 @@ int main(void)
 		OLED_ShowSignedNum(2, 8, GX, 5);
 		OLED_ShowSignedNum(3, 8, GY, 5);
 		OLED_ShowSignedNum(4, 8, GZ, 5);
-		printf("gx: %hd !\n", AZ);
+		printf("%hd,%hd,%hd\n", AX, AY, AZ);
 	}
 }
