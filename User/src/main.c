@@ -6,8 +6,14 @@
 #include "MPU6050.h"
 #include "Serial.h"
 
+//project
+#include "Attitude_solver.h"
+
 uint8_t ID;								//定义用于存放ID号的变量
 int16_t AX, AY, AZ, GX, GY, GZ;			//定义用于存放各个数据的变量
+
+#define ACCEL_K 0.000061035
+#define GYRO_K 0.007629395
 
 int main(void)
 {
@@ -23,13 +29,20 @@ int main(void)
 	
 	while (1)
 	{
-		MPU6050_GetData(&AX, &AY, &AZ, &GX, &GY, &GZ);		//获取MPU6050的数据
-		OLED_ShowSignedNum(2, 1, AX, 5);					//OLED显示数据
-		OLED_ShowSignedNum(3, 1, AY, 5);
-		OLED_ShowSignedNum(4, 1, AZ, 5);
-		OLED_ShowSignedNum(2, 8, GX, 5);
-		OLED_ShowSignedNum(3, 8, GY, 5);
-		OLED_ShowSignedNum(4, 8, GZ, 5);
-		printf("%hd,%hd,%hd\n", AX, AY, AZ);
+		// MPU6050_GetData(&AX, &AY, &AZ, &GX, &GY, &GZ);		//获取MPU6050的数据
+		// OLED_ShowSignedNum(2, 1, AX, 5);					//OLED显示数据
+		// OLED_ShowSignedNum(3, 1, AY, 5);
+		// OLED_ShowSignedNum(4, 1, AZ, 5);
+		// OLED_ShowSignedNum(2, 8, GX, 5);
+		// OLED_ShowSignedNum(3, 8, GY, 5);
+		// OLED_ShowSignedNum(4, 8, GZ, 5);
+		// float accel_x = (float)AX * ACCEL_K;
+		// float accel_y = (float)AY * ACCEL_K;
+		// float accel_z = (float)AZ * ACCEL_K;
+		float r,p,y=0;
+
+		AttitudeUpdate(&r, &p, &y);
+
+		printf("%f,%f\n", r, p);
 	}
 }
