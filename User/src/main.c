@@ -14,6 +14,7 @@ uint8_t ID;								//定义用于存放ID号的变量
 int16_t AX, AY, AZ, GX, GY, GZ;			//定义用于存放各个数据的变量
 
 float roll, pitch, yaw;
+volatile uint8_t tick_ms = 0;
 
 int main(void)
 {
@@ -32,18 +33,13 @@ int main(void)
 	
 	while (1)
 	{
-		// MPU6050_GetData(&AX, &AY, &AZ, &GX, &GY, &GZ);		//获取MPU6050的数据
-		// OLED_ShowSignedNum(2, 1, AX, 5);					//OLED显示数据
-		// OLED_ShowSignedNum(3, 1, AY, 5);
-		// OLED_ShowSignedNum(4, 1, AZ, 5);
-		// OLED_ShowSignedNum(2, 8, GX, 5);
-		// OLED_ShowSignedNum(3, 8, GY, 5);
-		// OLED_ShowSignedNum(4, 8, GZ, 5);
-		// float accel_x = (float)AX * ACCEL_K;
-		// float accel_y = (float)AY * ACCEL_K;
-		// float accel_z = (float)AZ * ACCEL_K;
-
-		printf("%f,%f,%f\n", roll, pitch, yaw);
+		if (tick_ms >= 20)
+		{
+			float dt = tick_ms * 0.001f;
+			AttitudeUpdate(&roll, &pitch, &yaw, dt);
+			tick_ms = 0;
+			printf("%f,%f,%f\n", roll, pitch, yaw);
+		}
 	}
 }
 
@@ -51,8 +47,8 @@ void TIM2_IRQHandler(void)
 {
 	if (TIM_GetITStatus(TIM2, TIM_IT_Update) == SET)
 	{
-		AttitudeUpdate(&roll, &pitch, &yaw);
-
+		//中断 1ms 进一次
+		tick_ms ++;
 		TIM_ClearITPendingBit(TIM2, TIM_IT_Update);
 	}
 }
