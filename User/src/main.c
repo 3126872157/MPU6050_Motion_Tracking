@@ -5,6 +5,7 @@
 #include "OLED.h"
 #include "MPU6050.h"
 #include "Serial.h"
+#include "Timer.h"
 
 //project
 #include "Attitude_solver.h"
@@ -12,8 +13,7 @@
 uint8_t ID;								//定义用于存放ID号的变量
 int16_t AX, AY, AZ, GX, GY, GZ;			//定义用于存放各个数据的变量
 
-#define ACCEL_K 0.000061035
-#define GYRO_K 0.007629395
+float roll, pitch, yaw;
 
 int main(void)
 {
@@ -26,6 +26,9 @@ int main(void)
 	OLED_ShowString(1, 1, "ID:");		//显示静态字符串
 	ID = MPU6050_GetID();				//获取MPU6050的ID号
 	OLED_ShowHexNum(1, 4, ID, 2);		//OLED显示ID号
+
+	Timer_Init();
+	AttitudeSolverInit();
 	
 	while (1)
 	{
@@ -39,10 +42,17 @@ int main(void)
 		// float accel_x = (float)AX * ACCEL_K;
 		// float accel_y = (float)AY * ACCEL_K;
 		// float accel_z = (float)AZ * ACCEL_K;
-		float r,p,y=0;
 
-		AttitudeUpdate(&r, &p, &y);
+		printf("%f,%f,%f\n", roll, pitch, yaw);
+	}
+}
 
-		printf("%f,%f\n", r, p);
+void TIM2_IRQHandler(void)
+{
+	if (TIM_GetITStatus(TIM2, TIM_IT_Update) == SET)
+	{
+		AttitudeUpdate(&roll, &pitch, &yaw);
+
+		TIM_ClearITPendingBit(TIM2, TIM_IT_Update);
 	}
 }

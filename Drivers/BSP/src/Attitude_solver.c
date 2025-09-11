@@ -4,9 +4,8 @@
 
 #include "Attitude_solver.h"
 
-float roll, pitch, yaw;
 float r_last, p_last, y_last;
-float dt;
+float dt = 0.005f;
 
 void AttitudeSolverInit(void)
 {
@@ -44,7 +43,15 @@ void AttitudeUpdate(float* roll, float* pitch, float* yaw)
 
     //滤波部分，先采用一阶互补滤波
     const float K = 0.4f;
-    *roll = r_last + (roll_g - roll_a) * K;
-    *pitch = p_last + (pitch_g - pitch_a) * K;
-    *yaw = yaw_g;
+    float roll_out = r_last + (roll_g - roll_a) * K;
+    float pitch_out = p_last + (pitch_g - pitch_a) * K;
+    float yaw_out = yaw_g;
+
+    r_last = roll_out;
+    p_last = pitch_out;
+    y_last = yaw_out;
+
+    *roll = roll_out;
+    *pitch = pitch_out;
+    *yaw = yaw_out;
 }

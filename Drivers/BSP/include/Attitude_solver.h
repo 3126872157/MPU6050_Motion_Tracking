@@ -19,5 +19,6 @@
   MPU6050_GetData((ax), (ay), (az), (gx), (gy), (gz))
 
 void AttitudeUpdate(float* roll, float* pitch, float* yaw);
+void AttitudeSolverInit(void);
 
 #endif //ATTITUDE_SOLVER_H
