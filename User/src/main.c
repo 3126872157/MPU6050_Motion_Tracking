@@ -16,6 +16,8 @@ int16_t AX, AY, AZ, GX, GY, GZ;			//定义用于存放各个数据的变量
 float roll, pitch, yaw;
 volatile uint8_t tick_ms = 0;
 
+extern uint8_t cali_past;
+
 int main(void)
 {
 	/*模块初始化*/
@@ -36,7 +38,10 @@ int main(void)
 		if (tick_ms >= 20)
 		{
 			float dt = tick_ms * 0.001f;
-			AttitudeUpdate(&roll, &pitch, &yaw, dt);
+			if (Calibrate(dt))
+			{
+				AttitudeUpdate(&roll, &pitch, &yaw, dt);
+			}
 			tick_ms = 0;
 			printf("%f,%f,%f\n", roll, pitch, yaw);
 		}

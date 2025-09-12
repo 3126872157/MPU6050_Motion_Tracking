@@ -5,12 +5,54 @@
 #include "Attitude_solver.h"
 
 float r_last, p_last, y_last;
-
+uint8_t cali_past = 0;
+uint16_t cali_time = 500;
+float offset_yaw_k = 0.0f;
 
 void AttitudeSolverInit(void)
 {
-    //NOTE：添加校准加速度偏移量
     r_last = p_last = y_last = 0;
+}
+
+//校准 yaw 轴漂移
+uint8_t Calibrate(float dt)
+{
+    if (cali_past)
+        return 1;
+    static uint16_t cali_cnt = 0;
+    if (cali_cnt < cali_time)
+    {
+        int16_t AX, AY, AZ;
+        int16_t GX, GY, GZ;
+
+        IMUGetRawData(&AX, &AY, &AZ, &GX, &GY, &GZ);
+
+        float ax = (float)(AX) * ACCEL_K;
+        float ay = (float)(AY) * ACCEL_K;
+        float az = (float)(AZ) * ACCEL_K;
+        float gx = (float)(GX) * GYRO_K;
+        float gy = (float)(GY) * GYRO_K;
+        float gz = (float)(GZ) * GYRO_K;
+
+        float v_yaw = sinf(r_last) / cosf(p_last) * gy + cosf(r_last) / cosf(p_last) * gz;
+        v_yaw *= 3.1415926f / 180.0f;
+        float yaw_g = y_last + v_yaw * dt;
+        y_last = yaw_g;
+
+        cali_cnt++;
+        return 0;
+    }else
+    {
+        //yaw 漂移偏置
+        offset_yaw_k = y_last / (cali_time * dt);
+        cali_past = 1;
+
+        //TODO：校准加速度偏移量
+
+        //归零
+        AttitudeSolverInit();
+        return 1;
+    }
 }
 
 void AttitudeUpdate(float* roll, float* pitch, float* yaw, float dt)
@@ -44,7 +86,7 @@ void AttitudeUpdate(float* roll, float* pitch, float* yaw, float dt)
 
     roll_g = r_last + v_roll * dt;
     pitch_g = p_last + v_pitch * dt;
-    yaw_g = y_last + v_yaw * dt;
+    yaw_g = y_last + v_yaw * dt - offset_yaw_k * dt;
 
     //滤波部分，先采用一阶互补滤波
     const float K = 0.98f;
