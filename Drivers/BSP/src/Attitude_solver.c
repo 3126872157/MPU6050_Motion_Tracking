@@ -8,6 +8,9 @@ float r_last, p_last, y_last;
 uint8_t cali_past = 0;
 uint16_t cali_time = 500;
 float offset_yaw_k = 0.0f;
+float offset_AX = 0;
+float offset_AY = 0;
+float offset_AZ = 0;
 
 void AttitudeSolverInit(void)
 {
@@ -19,7 +22,12 @@ uint8_t Calibrate(float dt)
 {
     if (cali_past)
         return 1;
+
     static uint16_t cali_cnt = 0;
+    static int64_t AX_sum = 0;
+    static int64_t AY_sum = 0;
+    static int64_t AZ_sum = 0;
+
     if (cali_cnt < cali_time)
     {
         int16_t AX, AY, AZ;
@@ -27,10 +35,10 @@ uint8_t Calibrate(float dt)
 
         IMUGetRawData(&AX, &AY, &AZ, &GX, &GY, &GZ);
 
-        float ax = (float)(AX) * ACCEL_K;
-        float ay = (float)(AY) * ACCEL_K;
-        float az = (float)(AZ) * ACCEL_K;
-        float gx = (float)(GX) * GYRO_K;
+        AX_sum += AX;
+        AY_sum += AY;
+        AZ_sum += AZ;
+
         float gy = (float)(GY) * GYRO_K;
         float gz = (float)(GZ) * GYRO_K;
 
@@ -48,6 +56,9 @@ uint8_t Calibrate(float dt)
         cali_past = 1;
 
         //TODO：校准加速度偏移量
+        offset_AX = AX_sum / cali_cnt;
+        offset_AY = AY_sum / cali_cnt;
+        offset_AZ = AZ_sum / cali_cnt - 16384;
 
         //归零
         AttitudeSolverInit();
@@ -62,9 +73,9 @@ void AttitudeUpdate(float* roll, float* pitch, float* yaw, float dt)
 
     IMUGetRawData(&AX, &AY, &AZ, &GX, &GY, &GZ);
 
-    float ax = (float)(AX) * ACCEL_K;
-    float ay = (float)(AY) * ACCEL_K;
-    float az = (float)(AZ) * ACCEL_K;
+    float ax = (float)(AX) - offset_AX;
+    float ay = (float)(AY) - offset_AY;
+    float az = (float)(AZ) - offset_AZ;
     float gx = (float)(GX) * GYRO_K;
     float gy = (float)(GY) * GYRO_K;
     float gz = (float)(GZ) * GYRO_K;
