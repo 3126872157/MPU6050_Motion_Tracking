@@ -4,13 +4,32 @@
 
 #include "Attitude_solver.h"
 
-float r_last, p_last, y_last;
+//原始数据
+int16_t AX, AY, AZ;
+int16_t GX, GY, GZ;
+
+//姿态
 uint8_t cali_past = 0;
 uint16_t cali_time = 500;
 float offset_yaw_k = 0.0f;
 float offset_AX = 0;
 float offset_AY = 0;
 float offset_AZ = 0;
+
+float r_last, p_last, y_last;
+float roll_out, pitch_out, yaw_out;
+
+//位置
+float x = 0;
+float y = 0;
+float z = 0;
+
+//矫正加速度偏置后的加速度，单位是 m/s2
+float ax, ay, az;
+
+float v_w_x = 0;
+float v_w_y = 0;
+float v_w_z = 0;
 
 void AttitudeSolverInit(void)
 {
@@ -68,14 +87,11 @@ uint8_t Calibrate(float dt)
 
 void AttitudeUpdate(float* roll, float* pitch, float* yaw, float dt)
 {
-    int16_t AX, AY, AZ;
-    int16_t GX, GY, GZ;
-
     IMUGetRawData(&AX, &AY, &AZ, &GX, &GY, &GZ);
 
-    float ax = (float)(AX) - offset_AX;
-    float ay = (float)(AY) - offset_AY;
-    float az = (float)(AZ) - offset_AZ;
+    ax = ((float)(AX) - offset_AX) * ACCEL_K;
+    ay = ((float)(AY) - offset_AY) * ACCEL_K;
+    az = ((float)(AZ) - offset_AZ) * ACCEL_K;
     float gx = (float)(GX) * GYRO_K;
     float gy = (float)(GY) * GYRO_K;
     float gz = (float)(GZ) * GYRO_K;
@@ -101,9 +117,9 @@ void AttitudeUpdate(float* roll, float* pitch, float* yaw, float dt)
 
     //滤波部分，先采用一阶互补滤波
     const float K = 0.98f;
-    float roll_out = roll_a + (roll_g - roll_a) * K;
-    float pitch_out = pitch_a + (pitch_g - pitch_a) * K;
-    float yaw_out = yaw_g;
+    roll_out = roll_a + (roll_g - roll_a) * K;
+    pitch_out = pitch_a + (pitch_g - pitch_a) * K;
+    yaw_out = yaw_g;
 
     r_last = roll_out;
     p_last = pitch_out;
@@ -112,4 +128,46 @@ void AttitudeUpdate(float* roll, float* pitch, float* yaw, float dt)
     *roll = roll_out;
     *pitch = pitch_out;
     *yaw = yaw_out;
+}
+
+void lowPassFilter(float* input, float* output, float dt)
+{
+
+}
+
+void PositionUpdate(float roll, float pitch, float yaw, float dt)
+{
+    //加速度低通滤波
+
+    //利用姿态还原大地系下的加速度
+    float cr = cosf(roll);
+    float sr = sinf(roll);
+    float cp = cosf(pitch);
+    float sp = sinf(pitch);
+    float cy = cosf(yaw);
+    float sy = sinf(yaw);
+
+    float a_w_x = cp * cy * ax +
+                 (cy * sp * sr - cr * sy) * ay +
+                 (sr * sy + cr * cy * sp) * az;
+
+    float a_w_y = sy * cp * ax +
+             (sy * sp * sr + cy * cr) * ay +
+             (sy * sp * cr - cy * sr) * az;
+
+    float a_w_z = -sp * ax +
+                   cp * sr * ay +
+                   cp * cr * az;
+
+    //减去重力
+    a_w_z -= 9.81f;
+
+    //合理的数值积分
+    v_w_x += a_w_x * dt;
+    v_w_y += a_w_y * dt;
+    v_w_z += a_w_z * dt;
+
+    x += v_w_x * dt;
+    y += v_w_y * dt;
+    z += v_w_z * dt;
 }

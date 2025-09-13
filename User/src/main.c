@@ -11,12 +11,12 @@
 #include "Attitude_solver.h"
 
 uint8_t ID;								//定义用于存放ID号的变量
-int16_t AX, AY, AZ, GX, GY, GZ;			//定义用于存放各个数据的变量
 
 float roll, pitch, yaw;
 volatile uint8_t tick_ms = 0;
 
 extern uint8_t cali_past;
+extern float x, y, z;
 
 int main(void)
 {
@@ -41,9 +41,10 @@ int main(void)
 			if (Calibrate(dt))
 			{
 				AttitudeUpdate(&roll, &pitch, &yaw, dt);
+				PositionUpdate(roll, pitch, yaw, dt);
 			}
 			tick_ms = 0;
-			printf("%f,%f,%f\n", roll, pitch, yaw);
+			printf("%f,%f,%f,%f,%f,%f\n", roll, pitch, yaw, x, y, z);
 		}
 	}
 }
